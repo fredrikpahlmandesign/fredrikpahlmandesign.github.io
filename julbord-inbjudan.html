@@ -101,6 +101,7 @@ function renderGuestInvitation(config){
  const day=format({day:'numeric'}),month=format({month:'long'}),year=format({year:'numeric'});
  document.title=config.title;
  document.body.dataset.guestParty='true';
+ document.querySelector('.wordmark').href=location.href;
  text('#welcome-title',config.title);
  text('#ticket-title',config.title);
  text('#welcome-kicker',day+' '+month+' · '+config.address);
