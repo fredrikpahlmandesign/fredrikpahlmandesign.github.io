@@ -91,6 +91,8 @@ body[data-celebration="new-year"] .ticket h1{color:#342f50}
  .creator-intro h1{margin-bottom:8px}
 }
 @media(max-width:365px){.creator-when{grid-template-columns:minmax(0,1fr)}}
+
+.creator-app[data-celebration="midsummer"] .creator-art{background-image:url('/julbord-assets/midsummer-room-v1.jpg')}
 </style>
 </head>
 <body>
@@ -109,7 +111,7 @@ body[data-celebration="new-year"] .ticket h1{color:#342f50}
      <label for="party-celebration">Vad firar ni?</label>
      <select id="party-celebration" name="celebration">
       <option value="christmas">Jul</option>
-      <option value="new-year">Nyår</option>
+      <option value="new-year">Nyår</option><option value="midsummer">Midsommar</option>
      </select>
      <label for="party-location">Var firar ni?</label>
      <input id="party-location" name="location" type="text" placeholder="Till exempel Tallstigen 12, Lund" minlength="2" maxlength="120" required>
@@ -168,17 +170,18 @@ let pendingSubmission=null;
 let saving=false;
 
 function showCelebration(theme){
+ const summer=theme==='midsummer';
  const newYear=theme==='new-year';
  const app=document.querySelector('.creator-app');
  app.dataset.celebration=theme;
- app.querySelector('.wordmark').lastChild.textContent=newYear?' NYÅRSBORDET':' JULBORDET';
- document.querySelector('#creator-title').textContent=newYear?'Skapa ert nyårsbord':'Skapa ert julbord';
- document.querySelector('#creator-menu-preview').textContent=newYear?
+ app.querySelector('.wordmark').lastChild.textContent=summer?' MIDSOMMARBORDET':newYear?' NYÅRSBORDET':' JULBORDET';
+ document.querySelector('#creator-title').textContent=summer?'Skapa ert midsommarbord':newYear?'Skapa ert nyårsbord':'Skapa ert julbord';
+ document.querySelector('#creator-menu-preview').textContent=summer?'Startmenyn har 18 lediga midsommarrätter, från sill till jordgubbstårta.':newYear?
   'Startmenyn har 18 lediga nyårsrätter, från Toast Skagen till bubbel.':'Startmenyn har 25 lediga julrätter.';
- document.querySelector('#creator-result-title').textContent=newYear?'Nyårsbordet är klart!':'Julbordet är klart!';
+ document.querySelector('#creator-result-title').textContent=summer?'Midsommarbordet är klart!':newYear?'Nyårsbordet är klart!':'Julbordet är klart!';
  document.querySelector('#creator-new').textContent=newYear?'Skapa en ny inbjudan':'Skapa ett till julbord';
- openLink.textContent=newYear?'Öppna nyårsbordet ↗':'Öppna julbordet ↗';
- submit.textContent=newYear?'Skapa nyårsbord och få gästlänk':'Skapa julbord och få gästlänk';
+ openLink.textContent=summer?'Öppna midsommarbordet ↗':newYear?'Öppna nyårsbordet ↗':'Öppna julbordet ↗';
+ submit.textContent=summer?'Skapa midsommarbord och få gästlänk':newYear?'Skapa nyårsbord och få gästlänk':'Skapa julbord och få gästlänk';
 }
 celebration.onchange=()=>showCelebration(celebration.value);
 
@@ -280,7 +283,7 @@ form.onsubmit=async event=>{
  for(const control of controls)control.disabled=true;
  submit.textContent=theme==='new-year'?'Skapar nyårsbordet …':'Skapar julbordet …';
  try{
-  const endpoint=theme==='new-year'?'create_new_year_party':'create_christmas_party';
+  const endpoint=theme==='midsummer'?'create_midsummer_party':theme==='new-year'?'create_new_year_party':'create_christmas_party';
   const response=await fetch(CHRISTMAS_API+'/rpc/'+endpoint,{
    method:'POST',
    headers:{apikey:CHRISTMAS_PUBLIC_KEY,'Content-Type':'application/json'},
@@ -330,7 +333,7 @@ try{
  if(previous){
   const saved=roomFormat.test(previous)?{room:previous,theme:'christmas'}:JSON.parse(previous);
   if(roomFormat.test(saved.room)){
-   celebration.value=saved.theme==='new-year'?'new-year':'christmas';
+   celebration.value=['new-year','midsummer'].includes(saved.theme)?saved.theme:'christmas';
    showCelebration(celebration.value);
    showGuestLink(saved.room);
   }
